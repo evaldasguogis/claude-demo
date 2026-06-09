@@ -1,0 +1,21 @@
+# Keep secrets and noise out of Claude's context (works even inside the sandbox).
+# NOTE: this controls context loading, not access. For a hard block, use
+# permissions.deny in .claude/settings.json.
+
+# Secrets — but let Claude read .env.sample so it knows what config exists.
+.env
+.env.*
+!.env.sample
+**/secrets/**
+**/*.pem
+**/*.key
+
+# Build output & dependencies
+build/
+dist/
+out/
+node_modules/
+coverage/
+
+# Logs
+*.log

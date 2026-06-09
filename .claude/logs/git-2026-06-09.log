@@ -1,0 +1,11 @@
+2026-06-09T04:58:01Z	ls -la && echo "---GIT---" && git status 2>&1 | head -5 && echo "---GH AUTH---" && gh auth status 2>&1 | head -20
+2026-06-09T04:59:14Z	git init -b main && git add -A && echo "=== STAGED FILES ===" && git status --short
+2026-06-09T04:59:32Z	git config --global --add safe.directory /workspaces/demo && git add -A && echo "=== STAGED FILES ===" && git status --short
+2026-06-09T04:59:54Z	git config user.name >/dev/null 2>&1 && git config user.email >/dev/null 2>&1 && echo "identity set: $(git config user.name) <$(git config user.email)>" || echo "NO IDENTITY"
+2026-06-09T05:00:11Z	git commit -q -m "$(cat <<'EOF'
+Initial commit: Claude Code demo project
+
+Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+EOF
+)" && echo "=== committed ===" && git log --oneline -1
+2026-06-09T05:03:31Z	git add -A && echo "=== files git would commit (newly added) ===" && git status --short && echo "" && echo "=== confirm specific files tracked ===" && for f in .env CLAUDE.local.md .claude/settings.local.json .claude/logs/git-2026-06-09.log; do git check-ignore -q "$f" && echo "IGNORED: $f" || echo "tracked: $f"; done

@@ -1,0 +1,3 @@
+# Keeps this otherwise-empty folder in git.
+# `tools/` is for the project's own helper scripts (build/dev/CI utilities) —
+# the kind of thing CLAUDE.md commands, skills, or hooks can call.

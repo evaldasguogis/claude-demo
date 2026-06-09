@@ -1,0 +1,52 @@
+# --- Claude Code: personal / machine-specific (NOT auto-added — do it yourself) ---
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/logs/          # audit logs written by the git/gh hook
+
+# --- Personal scratch notes (anything *.local.md) ---
+*.local.md
+
+# --- Secrets / env: commit the sample, never the real thing ---
+.env
+.env.*
+!.env.sample
+*.pem
+*.key
+
+# --- Build output & dependencies (add your stack's own entries) ---
+build/
+dist/
+out/
+node_modules/
+*.log
+
+# --- IntelliJ IDEA / JetBrains ---
+.idea/
+*.iml
+*.ipr
+*.iws
+.idea_modules/
+cmake-build-*/
+atlassian-ide-plugin.xml
+
+# --- OS cruft ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================================
+# DEMO-ONLY OVERRIDES — DO NOT KEEP THESE IN A REAL PROJECT
+# ----------------------------------------------------------------------------
+# This is an example repo. To SHOW what the normally-ignored files look like
+# (real .env, personal local notes, local settings, the audit log), we force
+# them back IN below. They contain only dummy/illustrative values.
+#
+# In an actual project, DELETE this entire block: these files hold secrets and
+# machine-specific config and must never be committed.
+# ============================================================================
+!.env
+!*.local.md
+!CLAUDE.local.md
+!.claude/settings.local.json
+!.claude/logs/
+!.claude/logs/*.log

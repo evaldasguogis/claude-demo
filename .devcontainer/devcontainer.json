@@ -1,0 +1,61 @@
+{
+  "name": "claude-team-sandbox",
+  // Microsoft "Universal" image: many languages/tools preinstalled
+  // (Node, Python, Java, Go, .NET, Ruby …). Default user is `codespace`.
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "codespace", // non-root → satisfies Claude's bypass-mode root gate
+
+  "features": {
+    // Nested Docker daemon (host-safe Docker-in-Docker). Containers Claude
+    // starts live INSIDE this dev container, not on your host.
+    // NEVER switch to docker-outside-of-docker or bind-mount the host's
+    // /var/run/docker.sock — that shares the host daemon = container escape.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
+  },
+
+  // Add the ports your app serves so they forward to the host browser.
+  "forwardPorts": [],
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code"],
+      // Put the VS Code extension into bypass-permissions mode. BOTH keys are
+      // required: `allowDangerouslySkipPermissions` unlocks bypass mode (without
+      // it, Bypass isn't offered in the mode switcher); `initialPermissionMode`
+      // makes new conversations start in it.
+      // Why here, not the Dockerfile's managed-settings.json: the extension
+      // launches with --setting-sources=user,project,local (no `managed`), so that
+      // file covers only the CLI. Container-scoped + committed → re-applies on rebuild.
+      "settings": {
+        "claudeCode.allowDangerouslySkipPermissions": true,
+        "claudeCode.initialPermissionMode": "bypassPermissions"
+      }
+    },
+    // JetBrains IDE users get the integration too (IntelliJ, WebStorm, PyCharm …).
+    "jetbrains": {
+      "backend": "IntelliJ",
+      "plugins": ["com.anthropic.code.plugin"]
+    }
+  },
+
+  // Three named volumes persist auth + state across rebuilds (no re-login):
+  "mounts": [
+    "source=claude-data,target=/home/codespace/.claude,type=volume", // token + sessions + memory
+    "source=gh-config,target=/home/codespace/.config/gh,type=volume", // GitHub auth (gh CLI)
+    "source=git-creds,target=/home/codespace/.git-creds,type=volume" // git token YOU provide (store helper)
+  ],
+
+  // ONE-TIME (on container creation): fresh named volumes mount as root-owned;
+  // chown so the non-root user can write to them, then install the Claude Code CLI.
+  "postCreateCommand": "sudo chown -R codespace:codespace /home/codespace/.claude /home/codespace/.config/gh /home/codespace/.git-creds && npm install -g @anthropic-ai/claude-code",
+
+  // EVERY START: pin git's credential helper to the token-on-volume ONLY, so git
+  // authenticates with the token YOU wrote to the git-creds volume and never via
+  // VS Code's host-credential forwarding. `--replace-all` to '' resets the whole
+  // helper chain (discarding the helper VS Code injects into /etc/gitconfig), then
+  // `--add` sets the volume file as the sole helper.
+  // Runs every start (not just create) because VS Code re-injects its helper each
+  // start; the clean settings fix (`remote.containers.*`) is user-scoped — greyed
+  // out in workspace/remote windows — and buggy (microsoft/vscode-remote-release#4426).
+  "postStartCommand": "git config --global --replace-all credential.helper '' && git config --global --add credential.helper 'store --file=/home/codespace/.git-creds/.git-credentials'"
+}
