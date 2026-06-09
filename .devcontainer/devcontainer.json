@@ -57,5 +57,15 @@
   // Runs every start (not just create) because VS Code re-injects its helper each
   // start; the clean settings fix (`remote.containers.*`) is user-scoped — greyed
   // out in workspace/remote windows — and buggy (microsoft/vscode-remote-release#4426).
-  "postStartCommand": "git config --global --replace-all credential.helper '' && git config --global --add credential.helper 'store --file=/home/codespace/.git-creds/.git-credentials'"
+  //
+  // Then sync the shared-tools plugins. settings.json *declares* the marketplace +
+  // gh-workflow plugin, but project-declared third-party plugins are never silently
+  // installed (supply-chain guardrail — they need explicit consent); these CLI calls
+  // ARE that consent. On postStart (not postCreate) so evolving skills get pulled on
+  // every start, not just container creation. The four calls are all idempotent
+  // (verified rc=0): add/install self-heal a fresh claude-data volume, update pulls
+  // the latest skills onto an existing one. Best-effort — trailing `; true` keeps a
+  // network hiccup from blocking start, and they run after the git-cred pin (the
+  // part that must succeed).
+  "postStartCommand": "git config --global --replace-all credential.helper '' && git config --global --add credential.helper 'store --file=/home/codespace/.git-creds/.git-credentials' ; claude plugin marketplace add evaldasguogis/shared-tools-marketplace ; claude plugin install gh-workflow@shared-tools ; claude plugin marketplace update shared-tools ; claude plugin update gh-workflow@shared-tools ; true"
 }
